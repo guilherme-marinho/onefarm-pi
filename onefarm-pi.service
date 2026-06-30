@@ -1,0 +1,14 @@
+[Unit]
+Description=OneFarm Pi — API de Controle da Bomba
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/onefarm-pi
+EnvironmentFile=/home/pi/onefarm-pi/.env
+ExecStart=/home/pi/onefarm-pi/venv/bin/uvicorn api:app --host 127.0.0.1 --port 8080
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
