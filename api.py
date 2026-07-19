@@ -1,8 +1,9 @@
 import atexit
+import hmac
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import gpio
-from config import VERCEL_ORIGIN, PI_SECRET, FARM_ID
+from config import VERCEL_ORIGIN, PI_SECRET, FARM_ID, PI_DEBUG
 
 app = FastAPI()
 
@@ -19,7 +20,7 @@ atexit.register(gpio.cleanup)
 
 def _verificar_token(req: Request):
     auth = req.headers.get("authorization", "")
-    if not PI_SECRET or auth != f"Bearer {PI_SECRET}":
+    if not PI_SECRET or not hmac.compare_digest(auth, f"Bearer {PI_SECRET}"):
         raise HTTPException(status_code=401, detail="Não autorizado")
 
 
@@ -49,8 +50,9 @@ def status(req: Request):
     }
 
 
-@app.post("/teste/resetar-pulsos")
-def resetar_pulsos(req: Request):
-    _verificar_token(req)
-    gpio.resetar_pulsos()
-    return {"ok": True, "pulsos": 0, "litros": 0.0}
+if PI_DEBUG:
+    @app.post("/teste/resetar-pulsos")
+    def resetar_pulsos(req: Request):
+        _verificar_token(req)
+        gpio.resetar_pulsos()
+        return {"ok": True, "pulsos": 0, "litros": 0.0}
