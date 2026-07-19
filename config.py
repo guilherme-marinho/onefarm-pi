@@ -15,6 +15,11 @@ PI_SECRET     = os.environ.get("PI_SECRET", "")
 # ID da fazenda a que este dispositivo pertence.
 FARM_ID       = os.environ.get("FARM_ID", "")
 
+# Modo depuração. Quando ligado (PI_DEBUG=1 no .env), expõe endpoints de teste
+# como /teste/resetar-pulsos. Em produção DEVE ficar desligado (padrão) para não
+# permitir zerar o contador de litros — ver regra S-6.
+PI_DEBUG      = os.environ.get("PI_DEBUG", "").strip().lower() in ("1", "true", "yes")
+
 # ===========================================================================
 # MAPEAMENTO DOS PINOS GPIO  ->  qual pino físico controla cada dispositivo
 # ---------------------------------------------------------------------------
